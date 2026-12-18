@@ -1,0 +1,32 @@
+{
+  "profileName": "台灣建技規避難檢核－集合住宅 H-2 版（§93 50m / 8F+ 雙安全梯 / 撒水 1/3）",
+  "description": "適用於 H-2 集合住宅：步行距離上限 50 m（地下層 30 m）、8 層以上或居室超 200 m² 須雙方向避難、設撒水時兩梯門距 >= 對角線 1/3。",
+  "limits": {
+    "maxWalkingDistanceM": 50.0,
+    "windowlessOrBasementLimitM": 30.0,
+    "warningUtilizationPct": 90.0,
+    "commonPathRatio": 0.5,
+    "requireTwoExitsAboveAreaSqm": 200.0,
+    "requireTwoExitsAboveFloor": 8,
+    "hasSprinklerSystem": true,
+    "exitSeparationRatioNoSprinkler": 0.5,
+    "exitSeparationRatioSprinkler": 0.3333,
+    "minExitDoorWidthCm": 90.0,
+    "minSmokeLobbyAreaSqm": 4.0,
+    "minCombinedSmokeLobbyAreaSqm": 10.0,
+    "exitWidthCmPer100Sqm": 60.0,
+    "evacuationFloorKeywordPattern": "(?i)(?:^|\\b)1\\s*F(?:L)?(?:\\b|$)|一樓|避難層"
+  },
+  "keywords": {
+    "habitableRoomKeywords": ["住宅", "客廳", "餐廳", "臥", "書房", "起居", "主臥", "客房", "交誼", "管委會", "Living", "Bedroom", "Dining", "Residence"],
+    "nonHabitableExcludeKeywords": ["梯", "Stair", "排煙室", "前室", "梯廳", "管道", "Shaft", "水箱", "變電", "廁", "浴", "衛", "WC", "Toilet", "陽台", "Balcony", "走廊", "Corridor", "廊", "玄關", "儲藏", "停車", "車道"],
+    "stairExitKeywords": ["安全梯", "特別安全梯", "直通梯", "直通樓梯", "樓梯", "梯間", "Stair"],
+    "smokeLobbyKeywords": ["排煙室", "前室", "Smoke Lobby", "Vestibule"],
+    "combinedSmokeLobbyKeywords": ["緊急昇降機", "共同排煙", "兼作", "Combined"],
+    "exteriorExitKeywords": ["避難層出入口", "逃生出口", "安全出口", "主入口", "大門", "外門", "Exit", "Egress"]
+  },
+  "drawingStandards": {
+    "egressViewPrefix": "步行距離檢討 ",
+    "defaultViewScale": 200
+  }
+}

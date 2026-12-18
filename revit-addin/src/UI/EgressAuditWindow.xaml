@@ -1,0 +1,195 @@
+<Window x:Class="EgressPathQA.UI.EgressAuditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="逃生步距 QA — 台灣《建築技術規則 §90-1·§93·§95·§97》唯讀檢核儀表板"
+        Width="1260" Height="800" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True"
+        Background="#F8FAFC" FontFamily="Microsoft JhengHei, Segoe UI">
+  <Window.Resources>
+    <Style x:Key="SeverityBadgeStyle" TargetType="Border">
+      <Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="8,2"/><Setter Property="HorizontalAlignment" Value="Center"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Severity}" Value="BLOCKER"><Setter Property="Background" Value="#FEE2E2"/></DataTrigger>
+        <DataTrigger Binding="{Binding Severity}" Value="WARNING"><Setter Property="Background" Value="#FEF3C7"/></DataTrigger>
+        <DataTrigger Binding="{Binding Severity}" Value="INFO"><Setter Property="Background" Value="#DBEAFE"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="SeverityTextStyle" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Severity}" Value="BLOCKER"><Setter Property="Foreground" Value="#991B1B"/></DataTrigger>
+        <DataTrigger Binding="{Binding Severity}" Value="WARNING"><Setter Property="Foreground" Value="#92400E"/></DataTrigger>
+        <DataTrigger Binding="{Binding Severity}" Value="INFO"><Setter Property="Foreground" Value="#1E40AF"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="RowStatusBadgeStyle" TargetType="Border">
+      <Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="8,2"/><Setter Property="HorizontalAlignment" Value="Center"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Status}" Value="BLOCKER"><Setter Property="Background" Value="#FEE2E2"/></DataTrigger>
+        <DataTrigger Binding="{Binding Status}" Value="WARNING"><Setter Property="Background" Value="#FEF3C7"/></DataTrigger>
+        <DataTrigger Binding="{Binding Status}" Value="PASS"><Setter Property="Background" Value="#DCFCE7"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="RowStatusTextStyle" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Status}" Value="BLOCKER"><Setter Property="Foreground" Value="#991B1B"/></DataTrigger>
+        <DataTrigger Binding="{Binding Status}" Value="WARNING"><Setter Property="Foreground" Value="#92400E"/></DataTrigger>
+        <DataTrigger Binding="{Binding Status}" Value="PASS"><Setter Property="Foreground" Value="#166534"/></DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="HeadersVisibility" Value="Column"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
+      <Setter Property="HorizontalGridLinesBrush" Value="#E2E8F0"/><Setter Property="RowBackground" Value="#FFFFFF"/>
+      <Setter Property="AlternatingRowBackground" Value="#F8FAFC"/><Setter Property="SelectionMode" Value="Single"/>
+      <Setter Property="CanUserAddRows" Value="False"/><Setter Property="BorderBrush" Value="#CBD5E1"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+      <Setter Property="Background" Value="#F1F5F9"/><Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="FontWeight" Value="Bold"/><Setter Property="Padding" Value="8,7"/>
+      <Setter Property="BorderBrush" Value="#E2E8F0"/><Setter Property="BorderThickness" Value="0,0,1,1"/>
+    </Style>
+    <Style TargetType="DataGridCell">
+      <Setter Property="Padding" Value="6,5"/><Setter Property="BorderThickness" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Background="#064E3B" Padding="18,13">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock Text="台灣建築逃生動線與步行距離唯讀檢核儀表板（§90-1 · §93 · §95 · §97）" Foreground="White" FontSize="17" FontWeight="Bold"/>
+          <TextBlock x:Name="TxtProjectMeta" Text="尚未執行檢核 — 請選擇用途規則檔後按「執行唯讀檢核」（零 Transaction）" Foreground="#D1FAE5" FontSize="12" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnRunAudit" Content="▶ 執行唯讀檢核" Click="BtnRunAudit_Click" Background="#10B981" Foreground="White" FontWeight="Bold" FontSize="13" Padding="16,8" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0"/>
+          <Button x:Name="BtnExportHtml" Content="匯出 HTML" Click="BtnExportHtml_Click" Background="#2563EB" Foreground="White" FontWeight="SemiBold" FontSize="12" Padding="12,8" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0" IsEnabled="False"/>
+          <Button x:Name="BtnExportXlsx" Content="匯出 Excel (.xlsx)" Click="BtnExportXlsx_Click" Background="#0284C7" Foreground="White" FontWeight="SemiBold" FontSize="12" Padding="12,8" BorderThickness="0" Cursor="Hand" IsEnabled="False"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
+      <WrapPanel VerticalAlignment="Center">
+        <TextBlock Text="用途法規基準：" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,6,0"/>
+        <ComboBox x:Name="CboRules" Width="320" Height="27" DisplayMemberPath="DisplayName" SelectedValuePath="FilePath" SelectionChanged="CboRules_SelectionChanged" Margin="0,0,6,0"/>
+        <Button Content="瀏覽 JSON..." Click="BtnBrowseRule_Click" Height="27" Padding="10,0" Margin="0,0,16,0"/>
+        <TextBlock Text="步行上限覆寫(m)：" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#065F46" Margin="0,0,6,0"/>
+        <TextBox x:Name="TxtMaxWalkM" Width="64" Height="26" VerticalContentAlignment="Center" Text="50.0" Margin="0,0,14,0"/>
+        <CheckBox x:Name="ChkSprinkler" Content="全棟設自動撒水（雙安全梯分離 1/3 規則）" VerticalAlignment="Center"/>
+      </WrapPanel>
+    </Border>
+
+    <Grid Grid.Row="2" Margin="16,12,16,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,8,0">
+        <StackPanel><TextBlock Text="最不利步行距離 (§93)" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/><TextBlock x:Name="KpiWorstWalk" Text="-" FontSize="20" FontWeight="Bold" Foreground="#064E3B"/><TextBlock x:Name="KpiWorstRoom" Text="-" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis"/></StackPanel>
+      </Border>
+      <Border Grid.Column="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,8,0">
+        <StackPanel><TextBlock Text="最大重複步行距離 (§95)" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/><TextBlock x:Name="KpiWorstCommon" Text="-" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/><TextBlock Text="應 &lt;= 1/2 法定步距" FontSize="11" Foreground="#64748B"/></StackPanel>
+      </Border>
+      <Border Grid.Column="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,8,0">
+        <StackPanel><TextBlock Text="檢討居室 / 樓層數" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/><TextBlock x:Name="KpiPaths" Text="-" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/><TextBlock Text="2D 門洞繞牆 A* 最遠角隅點" FontSize="11" Foreground="#64748B"/></StackPanel>
+      </Border>
+      <Border Grid.Column="3" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,8,0">
+        <StackPanel><TextBlock Text="避難門開啟檢查 (§97)" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/><TextBlock x:Name="KpiDoors" Text="-" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/><TextBlock x:Name="KpiDoorSub" Text="-" FontSize="11" Foreground="#64748B"/></StackPanel>
+      </Border>
+      <Border Grid.Column="4" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10">
+        <StackPanel><TextBlock Text="BLOCKER / WARNING" FontSize="11.5" Foreground="#64748B" FontWeight="SemiBold"/><TextBlock x:Name="KpiBw" Text="0 / 0" FontSize="20" FontWeight="Bold" Foreground="#DC2626"/><TextBlock x:Name="KpiGate" Text="待檢核" FontSize="11" Foreground="#64748B"/></StackPanel>
+      </Border>
+    </Grid>
+
+    <TabControl Grid.Row="3" Margin="16,4,16,8" Background="White" BorderBrush="#CBD5E1">
+      <TabItem Header="待修正清單 (雙擊定位 Revit)">
+        <Grid Margin="10">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <WrapPanel Grid.Row="0" Margin="0,0,0,8" VerticalAlignment="Center">
+            <TextBlock Text="關鍵字：" VerticalAlignment="Center" Margin="0,0,6,0" FontWeight="SemiBold"/>
+            <TextBox x:Name="TxtSearch" Width="240" Height="27" VerticalContentAlignment="Center" TextChanged="FilterIssues_Changed" Margin="0,0,10,0"/>
+            <TextBlock Text="等級：" VerticalAlignment="Center" Margin="0,0,6,0" FontWeight="SemiBold"/>
+            <ComboBox x:Name="CboSeverity" Width="115" Height="27" SelectionChanged="FilterIssues_Changed" Margin="0,0,12,0">
+              <ComboBoxItem Content="全部" Tag="" IsSelected="True"/><ComboBoxItem Content="BLOCKER" Tag="BLOCKER"/><ComboBoxItem Content="WARNING" Tag="WARNING"/><ComboBoxItem Content="INFO" Tag="INFO"/>
+            </ComboBox>
+            <TextBlock x:Name="TxtIssueCount" Text="顯示 0 筆" VerticalAlignment="Center" Foreground="#64748B" FontWeight="SemiBold"/>
+          </WrapPanel>
+          <DataGrid x:Name="GridIssues" Grid.Row="1" MouseDoubleClick="GridIssues_MouseDoubleClick">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="規則碼" Binding="{Binding Code}" Width="175"/>
+              <DataGridTextColumn Header="群組" Binding="{Binding Group}" Width="66"/>
+              <DataGridTemplateColumn Header="等級" Width="88"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource SeverityBadgeStyle}"><TextBlock Style="{StaticResource SeverityTextStyle}" Text="{Binding Severity}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+              <DataGridTextColumn Header="法規依據" Binding="{Binding CodeArticle}" Width="130"/>
+              <DataGridTextColumn Header="樓層" Binding="{Binding Level}" Width="80"/>
+              <DataGridTextColumn Header="目標" Binding="{Binding TargetName}" Width="150"/>
+              <DataGridTextColumn Header="實測值" Binding="{Binding MeasuredValue}" Width="130"/>
+              <DataGridTextColumn Header="基準值" Binding="{Binding LimitValue}" Width="130"/>
+              <DataGridTextColumn Header="異常說明" Binding="{Binding Message}" Width="280"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+              <DataGridTextColumn Header="建議處置" Binding="{Binding Suggestion}" Width="250"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="各居室步距清冊 (雙擊定位)">
+        <DataGrid x:Name="GridPaths" Margin="10" MouseDoubleClick="GridPaths_MouseDoubleClick">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="樓層" Binding="{Binding LevelName}" Width="80"/>
+            <DataGridTextColumn Header="編號" Binding="{Binding PathCode}" Width="95"/>
+            <DataGridTextColumn Header="居室名稱" Binding="{Binding RoomLabel}" Width="165"/>
+            <DataGridTextColumn Header="面積(m²)" Binding="{Binding RoomAreaSqm, StringFormat=N2}" Width="85"/>
+            <DataGridTextColumn Header="最近出口" Binding="{Binding NearestExitName}" Width="145"/>
+            <DataGridTextColumn Header="步行距離(m)" Binding="{Binding DistanceAM, StringFormat=F2}" Width="100"/>
+            <DataGridTextColumn Header="法定上限(m)" Binding="{Binding LimitM, StringFormat=F1}" Width="95"/>
+            <DataGridTextColumn Header="次近出口" Binding="{Binding SecondExitName}" Width="145"/>
+            <DataGridTextColumn Header="重複步距(m)" Binding="{Binding CommonPathM, StringFormat=F2}" Width="100"/>
+            <DataGridTextColumn Header="使用率(%)" Binding="{Binding UtilizationPct, StringFormat=F1}" Width="85"/>
+            <DataGridTemplateColumn Header="判定" Width="85"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource RowStatusBadgeStyle}"><TextBlock Style="{StaticResource RowStatusTextStyle}" Text="{Binding Status}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="各層二方向與安全梯分離 (§95)">
+        <DataGrid x:Name="GridFloors" Margin="10">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="樓層" Binding="{Binding LevelName}" Width="90"/>
+            <DataGridTextColumn Header="居室數" Binding="{Binding HabitableRoomCount}" Width="75"/>
+            <DataGridTextColumn Header="居室面積(m²)" Binding="{Binding HabitableAreaSqm, StringFormat=N2}" Width="115"/>
+            <DataGridTextColumn Header="出口群組數" Binding="{Binding ExitCount}" Width="95"/>
+            <DataGridTextColumn Header="樓層對角線(m)" Binding="{Binding FloorDiagonalM, StringFormat=F2}" Width="115"/>
+            <DataGridTextColumn Header="實測梯距(m)" Binding="{Binding MaxExitSeparationM, StringFormat=F2}" Width="110"/>
+            <DataGridTextColumn Header="要求分離(m)" Binding="{Binding RequiredSeparationM, StringFormat=F2}" Width="110"/>
+            <DataGridTextColumn Header="最大步距(m)" Binding="{Binding MaxWalkingDistM, StringFormat=F2}" Width="105"/>
+            <DataGridTextColumn Header="最大重複(m)" Binding="{Binding MaxCommonPathM, StringFormat=F2}" Width="105"/>
+            <DataGridTemplateColumn Header="狀態" Width="85"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource RowStatusBadgeStyle}"><TextBlock Style="{StaticResource RowStatusTextStyle}" Text="{Binding Status}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="出口門扇開啟與寬度檢核 (§97)">
+        <DataGrid x:Name="GridDoors" Margin="10" MouseDoubleClick="GridDoors_MouseDoubleClick">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="樓層" Binding="{Binding LevelName}" Width="90"/>
+            <DataGridTextColumn Header="門編號 / 名稱" Binding="{Binding DoorLabel}" Width="210"/>
+            <DataGridTextColumn Header="類型" Binding="{Binding Kind}" Width="140"/>
+            <DataGridTextColumn Header="實測寬(cm)" Binding="{Binding WidthCm, StringFormat=F1}" Width="105"/>
+            <DataGridTextColumn Header="門檻(cm)" Binding="{Binding MinWidthCm, StringFormat=F1}" Width="95"/>
+            <DataGridTextColumn Header="開啟方向判定" Binding="{Binding SwingText}" Width="260"/>
+            <DataGridTemplateColumn Header="狀態" Width="85"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource RowStatusBadgeStyle}"><TextBlock Style="{StaticResource RowStatusTextStyle}" Text="{Binding Status}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+    </TabControl>
+
+    <Border Grid.Row="4" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="16,8">
+      <TextBlock x:Name="TxtStatus" Text="就緒（純唯讀模式，絕不修改 Revit 模型）。" Foreground="#334155" FontSize="12"/>
+    </Border>
+  </Grid>
+</Window>

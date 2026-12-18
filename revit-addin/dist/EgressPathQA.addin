@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Egress Path QA</Name>
+    <Assembly>EgressPathQA\EgressPathQA.dll</Assembly>
+    <FullClassName>EgressPathQA.App</FullClassName>
+    <AddInId>7E5A1C38-4B92-4D7E-A164-9F2D5B8E3C21</AddInId>
+    <VendorId>EgressPathQA</VendorId>
+    <VendorDescription>Standalone Taiwan Building Code Egress Path QA &amp; Walking Distance Drawing Plugin for Revit 2024-2027</VendorDescription>
+  </AddIn>
+</RevitAddIns>

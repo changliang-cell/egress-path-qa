@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\Models\EgressRules.cs" Link="Models\EgressRules.cs" />
+    <Compile Include="..\..\src\Models\EgressAuditResult.cs" Link="Models\EgressAuditResult.cs" />
+    <Compile Include="..\..\src\Engine\EgressGridRouter.cs" Link="Engine\EgressGridRouter.cs" />
+    <Compile Include="..\..\src\Engine\EgressRuleEvaluator.cs" Link="Engine\EgressRuleEvaluator.cs" />
+    <Compile Include="..\..\src\Engine\EgressHtmlExporter.cs" Link="Engine\EgressHtmlExporter.cs" />
+    <Compile Include="..\..\src\Engine\EgressXlsxExporter.cs" Link="Engine\EgressXlsxExporter.cs" />
+  </ItemGroup>
+</Project>

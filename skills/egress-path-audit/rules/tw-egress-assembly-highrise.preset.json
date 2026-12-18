@@ -1,0 +1,32 @@
+{
+  "profileName": "台灣建技規避難檢核－商場集會／高層從嚴版（§93 30m / 門寬 120cm）",
+  "description": "適用於 B-2 商場、A-1 集會場所及高層建築從嚴控制：步行距離上限 30 m（地下／無開口 25 m）、出口門寬 >= 120 cm、85% 提前預警。",
+  "limits": {
+    "maxWalkingDistanceM": 30.0,
+    "windowlessOrBasementLimitM": 25.0,
+    "warningUtilizationPct": 85.0,
+    "commonPathRatio": 0.5,
+    "requireTwoExitsAboveAreaSqm": 100.0,
+    "requireTwoExitsAboveFloor": 3,
+    "hasSprinklerSystem": true,
+    "exitSeparationRatioNoSprinkler": 0.5,
+    "exitSeparationRatioSprinkler": 0.3333,
+    "minExitDoorWidthCm": 120.0,
+    "minSmokeLobbyAreaSqm": 4.0,
+    "minCombinedSmokeLobbyAreaSqm": 10.0,
+    "exitWidthCmPer100Sqm": 80.0,
+    "evacuationFloorKeywordPattern": "(?i)(?:^|\\b)1\\s*F(?:L)?(?:\\b|$)|一樓|避難層"
+  },
+  "keywords": {
+    "habitableRoomKeywords": ["商場", "賣場", "百貨", "餐廳", "展演", "集會", "大廳", "影廳", "會議", "辦公", "教室", "Mall", "Retail", "Assembly", "Hall"],
+    "nonHabitableExcludeKeywords": ["梯", "Stair", "排煙室", "前室", "梯廳", "管道", "Shaft", "水箱", "變電", "廁", "浴", "衛", "WC", "Toilet", "陽台", "Balcony", "走廊", "Corridor", "廊", "玄關", "儲藏", "停車", "車道"],
+    "stairExitKeywords": ["安全梯", "特別安全梯", "直通梯", "直通樓梯", "樓梯", "梯間", "Stair"],
+    "smokeLobbyKeywords": ["排煙室", "前室", "Smoke Lobby", "Vestibule"],
+    "combinedSmokeLobbyKeywords": ["緊急昇降機", "共同排煙", "兼作", "Combined"],
+    "exteriorExitKeywords": ["避難層出入口", "逃生出口", "安全出口", "主入口", "大門", "外門", "Exit", "Egress"]
+  },
+  "drawingStandards": {
+    "egressViewPrefix": "步行距離檢討 ",
+    "defaultViewScale": 200
+  }
+}

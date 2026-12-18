@@ -1,0 +1,16 @@
+# Build intermediates (keep revit-addin/dist/ precompiled packages!)
+revit-addin/src/bin/
+revit-addin/src/obj/
+revit-addin/tests/*/bin/
+revit-addin/tests/*/obj/
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Node / OS
+node_modules/
+.DS_Store
+Thumbs.db
