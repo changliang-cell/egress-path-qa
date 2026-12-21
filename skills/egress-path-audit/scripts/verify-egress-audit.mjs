@@ -40,6 +40,7 @@ const res = evaluateEgressSnapshot(snap, rules);
 const codes = new Set(res.issues.map(i => i.code));
 assert.ok(codes.has('EG-02-WALKING-EXCEEDED'), 'Must detect >50m walking detour');
 assert.ok(codes.has('EG-04-DOOR-SWING-WRONG'), 'Must detect wrong door swing');
+assert.ok(res.issues.every(i => i.spaceLocation && i.elementName), 'All egress issues have spaceLocation & elementName');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'egress-node-'));
 try {

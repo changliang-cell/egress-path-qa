@@ -37,9 +37,13 @@ namespace EgressPathQA.Engine
             void AddIssue(
                 string code, string grp, string sev, string article,
                 string lvl, string target, string measured, string limit,
-                string msg, string sug, long viewId = -1, IEnumerable<long> ids = null)
+                string msg, string sug, long viewId = -1, IEnumerable<long> ids = null,
+                string spaceLocation = "", string elementName = "")
             {
                 List<long> idList = ids != null ? ids.Where(x => x > 0).Distinct().ToList() : new List<long>();
+                string resolvedSpace = !string.IsNullOrWhiteSpace(spaceLocation)
+                    ? spaceLocation
+                    : (!string.IsNullOrWhiteSpace(lvl) && lvl != "-" ? lvl : "全棟 / 專案模型");
                 result.Issues.Add(new EgressIssueItem
                 {
                     Code = code,
@@ -48,6 +52,8 @@ namespace EgressPathQA.Engine
                     CodeArticle = article,
                     Level = lvl ?? "",
                     TargetName = target ?? "",
+                    SpaceLocation = resolvedSpace,
+                    ElementName = !string.IsNullOrWhiteSpace(elementName) ? elementName : (target ?? ""),
                     ElementIdText = idList.Count > 0 ? string.Join(", ", idList.Take(5)) : "-",
                     MeasuredValue = measured ?? "",
                     LimitValue = limit ?? "",
@@ -91,7 +97,8 @@ namespace EgressPathQA.Engine
                             lobby.AreaSqm.ToString("F2", CultureInfo.InvariantCulture) + " m²",
                             ">= " + reqSqm.ToString("F1", CultureInfo.InvariantCulture) + " m²",
                             "排煙室「" + lobby.Name + "」面積不足法定最低面積（一般 4 m²／兼緊急昇降機 10 m²）。",
-                            "請擴大排煙室淨空間至法定面積以上。", viewId, new[] { lobby.ElementId });
+                            "請擴大排煙室淨空間至法定面積以上。", viewId, new[] { lobby.ElementId },
+                            lvl + " " + lobby.Name, "排煙室「" + lobby.Name + "」");
                     }
                 }
 
@@ -99,6 +106,7 @@ namespace EgressPathQA.Engine
                 foreach (EgressDoorSnapshot door in (floor.Doors ?? new List<EgressDoorSnapshot>()).Where(d => d.IsExitDoor))
                 {
                     string dLabel = string.IsNullOrWhiteSpace(door.Mark) ? door.Name : (door.Mark + " " + door.Name);
+                    string dSpace = BuildDoorSpaceText(lvl, door.FromRoomName, door.ToRoomName);
                     bool swingOk = true;
                     string swingTxt = "符合避難方向";
 
@@ -114,7 +122,8 @@ namespace EgressPathQA.Engine
                             AddIssue("EG-04-DOOR-SWING-WRONG", "EG-04", "BLOCKER", "建技規 §97・§90",
                                 lvl, dLabel, "逆向開啟", "應朝避難方向外推開啟",
                                 "避難／安全梯門「" + dLabel + "」開啟方向疑似逆向（未朝向樓梯間／排煙室／室外開啟）。",
-                                "請選取該門按空白鍵或 Flip 翻轉朝向避難方向（若採自訂反向族群請人工複核開啟弧線）。", viewId, new[] { door.ElementId });
+                                "請選取該門按空白鍵或 Flip 翻轉朝向避難方向（若採自訂反向族群請人工複核開啟弧線）。", viewId, new[] { door.ElementId },
+                                dSpace, "門 " + dLabel);
                         }
                     }
                     else
@@ -131,7 +140,8 @@ namespace EgressPathQA.Engine
                             door.WidthCm.ToString("F1", CultureInfo.InvariantCulture) + " cm",
                             ">= " + lim.MinExitDoorWidthCm.ToString("F0", CultureInfo.InvariantCulture) + " cm",
                             "避難出口／安全梯門「" + dLabel + "」寬度低於門檻。",
-                            "建議加寬安全梯／出口門扇淨寬。", viewId, new[] { door.ElementId });
+                            "建議加寬安全梯／出口門扇淨寬。", viewId, new[] { door.ElementId },
+                            dSpace, "門 " + dLabel);
                     }
 
                     result.DoorChecks.Add(new EgressDoorCheckRow
@@ -140,6 +150,7 @@ namespace EgressPathQA.Engine
                         ViewId = viewId,
                         LevelName = lvl,
                         DoorLabel = dLabel,
+                        SpaceLocation = dSpace,
                         Kind = door.IsExteriorDoor ? "避難層出口門" : (door.IsStairDoor ? "安全梯/排煙室門" : "避難門"),
                         WidthCm = Math.Round(door.WidthCm, 1),
                         MinWidthCm = lim.MinExitDoorWidthCm,
@@ -309,7 +320,8 @@ namespace EgressPathQA.Engine
                         AddIssue("EG-01-ROOM-UNREACHABLE", "EG-01", "BLOCKER", "動線連通檢查",
                             lvl, rLabel, "無法抵達任何出口", "須可通達直通梯",
                             "居室「" + rLabel + "」無法在樓層平面找到可通達任何安全梯／出口之開門路徑（可能門被封閉或未開門）。",
-                            "請檢查該房間及其沿線隔間牆是否確實放置門扇元件。", viewId, new[] { room.ElementId });
+                            "請檢查該房間及其沿線隔間牆是否確實放置門扇元件。", viewId, new[] { room.ElementId },
+                            lvl + " " + rLabel, "房間「" + rLabel + "」");
 
                         result.RoomPaths.Add(new EgressRoomPathResult
                         {
@@ -354,7 +366,8 @@ namespace EgressPathQA.Engine
                             distA.ToString("F2", CultureInfo.InvariantCulture) + " m (" + utilPct.ToString("F0", CultureInfo.InvariantCulture) + "%)",
                             "<= " + limitM.ToString("F1", CultureInfo.InvariantCulture) + " m",
                             "居室「" + rLabel + "」最遠點至最近出口（" + first.exit.Name + "）步行距離 " + distA.ToString("F2", CultureInfo.InvariantCulture) + " m 超過法定上限！",
-                            "請增設直通安全梯、調整門位或縮短走廊死端距離。", viewId, new[] { room.ElementId, first.exit.ExitId });
+                            "請增設直通安全梯、調整門位或縮短走廊死端距離。", viewId, new[] { room.ElementId, first.exit.ExitId },
+                            lvl + " " + rLabel, "房間「" + rLabel + "」→ 出口「" + first.exit.Name + "」");
                     }
                     else if (utilPct >= lim.WarningUtilizationPct)
                     {
@@ -364,7 +377,8 @@ namespace EgressPathQA.Engine
                             distA.ToString("F2", CultureInfo.InvariantCulture) + " m (" + utilPct.ToString("F0", CultureInfo.InvariantCulture) + "%)",
                             "<= " + limitM.ToString("F1", CultureInfo.InvariantCulture) + " m",
                             "居室「" + rLabel + "」步行距離已達法定上限之 " + utilPct.ToString("F1", CultureInfo.InvariantCulture) + "%。",
-                            "建議預留室內隔間調整或家具繞行餘裕。", viewId, new[] { room.ElementId });
+                            "建議預留室內隔間調整或家具繞行餘裕。", viewId, new[] { room.ElementId },
+                            lvl + " " + rLabel, "房間「" + rLabel + "」");
                     }
 
                     if (needTwoExits && commonM > commonLimitM + 0.01)
@@ -375,7 +389,8 @@ namespace EgressPathQA.Engine
                             commonM.ToString("F2", CultureInfo.InvariantCulture) + " m",
                             "<= " + commonLimitM.ToString("F1", CultureInfo.InvariantCulture) + " m (1/2)",
                             "居室「" + rLabel + "」二方向避難重複步行距離（" + commonM.ToString("F2", CultureInfo.InvariantCulture) + " m）超過法定步距上限之 1/2！",
-                            "請於重複段末端前開設第二方向逃生門或調整梯廳位置。", viewId, new[] { room.ElementId });
+                            "請於重複段末端前開設第二方向逃生門或調整梯廳位置。", viewId, new[] { room.ElementId },
+                            lvl + " " + rLabel, "房間「" + rLabel + "」");
                     }
 
                     result.RoomPaths.Add(new EgressRoomPathResult
@@ -459,6 +474,17 @@ namespace EgressPathQA.Engine
         private static string AreaToken(string levelName)
         {
             return levelName.Replace(" ", "");
+        }
+
+        private static string BuildDoorSpaceText(string lvl, string fromRoom, string toRoom)
+        {
+            string f = (fromRoom ?? "").Trim();
+            string t = (toRoom ?? "").Trim();
+            if (!string.IsNullOrEmpty(f) && !string.IsNullOrEmpty(t) && !string.Equals(f, t, StringComparison.OrdinalIgnoreCase))
+                return $"{lvl} {f} ↔ {t}".Trim();
+            if (!string.IsNullOrEmpty(f)) return $"{lvl} {f}".Trim();
+            if (!string.IsNullOrEmpty(t)) return $"{lvl} {t}".Trim();
+            return $"{lvl}（待確認相鄰房間）".Trim();
         }
     }
 }

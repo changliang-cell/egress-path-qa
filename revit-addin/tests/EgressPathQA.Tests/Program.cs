@@ -118,6 +118,7 @@ namespace EgressPathQA.Tests
                 {
                     AssertTrue(codes.Contains(c), "Issue detected: " + c);
                 }
+                AssertTrue(res.Issues.All(i => !string.IsNullOrWhiteSpace(i.SpaceLocation) && !string.IsNullOrWhiteSpace(i.ElementName)), "All issues have SpaceLocation & ElementName");
 
                 string tmp = Path.Combine(Path.GetTempPath(), "egress-qa-test-" + Guid.NewGuid().ToString("N").Substring(0, 8));
                 Directory.CreateDirectory(tmp);

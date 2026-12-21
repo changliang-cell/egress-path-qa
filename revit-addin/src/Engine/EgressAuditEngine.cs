@@ -315,6 +315,7 @@ namespace EgressPathQA.Engine
             Stopwatch sw = Stopwatch.StartNew();
             EgressModelSnapshot snap = CollectSnapshot(doc, rules);
             EgressAuditResult res = EgressRuleEvaluator.Evaluate(snap, rules, options);
+            new SpatialLocationResolver(doc).EnrichResult(res);
             sw.Stop();
             res.Meta.ElapsedMs = sw.ElapsedMilliseconds;
             return res;

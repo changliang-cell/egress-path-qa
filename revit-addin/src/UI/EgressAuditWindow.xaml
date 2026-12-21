@@ -128,7 +128,8 @@
               <DataGridTemplateColumn Header="等級" Width="88"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource SeverityBadgeStyle}"><TextBlock Style="{StaticResource SeverityTextStyle}" Text="{Binding Severity}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
               <DataGridTextColumn Header="法規依據" Binding="{Binding CodeArticle}" Width="130"/>
               <DataGridTextColumn Header="樓層" Binding="{Binding Level}" Width="80"/>
-              <DataGridTextColumn Header="目標" Binding="{Binding TargetName}" Width="150"/>
+              <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="185"/>
+              <DataGridTextColumn Header="元件名稱" Binding="{Binding ElementName}" Width="205"/>
               <DataGridTextColumn Header="實測值" Binding="{Binding MeasuredValue}" Width="130"/>
               <DataGridTextColumn Header="基準值" Binding="{Binding LimitValue}" Width="130"/>
               <DataGridTextColumn Header="異常說明" Binding="{Binding Message}" Width="280"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
@@ -177,6 +178,7 @@
         <DataGrid x:Name="GridDoors" Margin="10" MouseDoubleClick="GridDoors_MouseDoubleClick">
           <DataGrid.Columns>
             <DataGridTextColumn Header="樓層" Binding="{Binding LevelName}" Width="90"/>
+            <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="190"/>
             <DataGridTextColumn Header="門編號 / 名稱" Binding="{Binding DoorLabel}" Width="210"/>
             <DataGridTextColumn Header="類型" Binding="{Binding Kind}" Width="140"/>
             <DataGridTextColumn Header="實測寬(cm)" Binding="{Binding WidthCm, StringFormat=F1}" Width="105"/>

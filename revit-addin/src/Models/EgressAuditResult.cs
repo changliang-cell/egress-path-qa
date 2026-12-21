@@ -290,6 +290,9 @@ namespace EgressPathQA.Models
         [JsonProperty("doorLabel")]
         public string DoorLabel { get; set; } = "";
 
+        [JsonProperty("spaceLocation")]
+        public string SpaceLocation { get; set; } = "";
+
         [JsonProperty("kind")]
         public string Kind { get; set; } = "";
 
@@ -328,6 +331,12 @@ namespace EgressPathQA.Models
 
         [JsonProperty("targetName")]
         public string TargetName { get; set; } = "";
+
+        [JsonProperty("spaceLocation")]
+        public string SpaceLocation { get; set; } = "";
+
+        [JsonProperty("elementName")]
+        public string ElementName { get; set; } = "";
 
         [JsonProperty("elementIdText")]
         public string ElementIdText { get; set; } = "";

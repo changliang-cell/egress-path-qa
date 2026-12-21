@@ -152,7 +152,7 @@ namespace EgressPathQA.UI
             string sv = (CboSeverity.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "";
             List<EgressIssueItem> list = _current.Issues.Where(i =>
                 (string.IsNullOrEmpty(sv) || string.Equals(i.Severity, sv, StringComparison.OrdinalIgnoreCase)) &&
-                (string.IsNullOrEmpty(q) || (i.Code + " " + i.Level + " " + i.TargetName + " " + i.Message).ToLowerInvariant().Contains(q))).ToList();
+                (string.IsNullOrEmpty(q) || (i.Code + " " + i.Level + " " + i.SpaceLocation + " " + i.ElementName + " " + i.TargetName + " " + i.Message).ToLowerInvariant().Contains(q))).ToList();
             GridIssues.ItemsSource = list;
             TxtIssueCount.Text = $"顯示 {list.Count} / {_current.Issues.Count} 筆";
         }

@@ -94,11 +94,11 @@ namespace EgressPathQA.Engine
 
   <div id=""tab-issues"" class=""tab-pane active"">
     <div class=""toolbar""><input type=""text"" id=""qSearch"" placeholder=""搜尋樓層、居室、門號或規則碼...""><select id=""qSev""><option value="""">全部等級</option><option value=""BLOCKER"">BLOCKER</option><option value=""WARNING"">WARNING</option><option value=""INFO"">INFO</option></select></div>
-    <div class=""table-wrap""><table><thead><tr><th>規則碼</th><th>群組</th><th>等級</th><th>法規</th><th>樓層</th><th>目標</th><th>實測 / 基準</th><th>異常說明</th><th>建議處置</th></tr></thead><tbody id=""tbIssues""></tbody></table></div>
+    <div class=""table-wrap""><table><thead><tr><th>規則碼</th><th>群組</th><th>等級</th><th>法規</th><th>樓層</th><th>所在空間</th><th>元件名稱</th><th>實測 / 基準</th><th>異常說明</th><th>建議處置</th></tr></thead><tbody id=""tbIssues""></tbody></table></div>
   </div>
   <div id=""tab-paths"" class=""tab-pane""><div class=""table-wrap""><table><thead><tr><th>樓層</th><th>編號</th><th>居室名稱</th><th class=""num"">面積(m²)</th><th>最近出口</th><th class=""num"">步行距離(m)</th><th class=""num"">法定上限(m)</th><th>次近出口</th><th class=""num"">重複步距(m)</th><th>判定</th></tr></thead><tbody id=""tbPaths""></tbody></table></div></div>
   <div id=""tab-floors"" class=""tab-pane""><div class=""table-wrap""><table><thead><tr><th>樓層</th><th class=""num"">居室數</th><th class=""num"">居室面積</th><th class=""num"">出口群組數</th><th>須雙方向</th><th class=""num"">對角線(m)</th><th class=""num"">梯距(m)</th><th class=""num"">要求分離(m)</th><th class=""num"">最大步距(m)</th><th>狀態</th></tr></thead><tbody id=""tbFloors""></tbody></table></div></div>
-  <div id=""tab-doors"" class=""tab-pane""><div class=""table-wrap""><table><thead><tr><th>樓層</th><th>門編號/名稱</th><th>類型</th><th class=""num"">實測寬(cm)</th><th class=""num"">門檻(cm)</th><th>開啟方向檢核</th><th>判定</th></tr></thead><tbody id=""tbDoors""></tbody></table></div></div>
+  <div id=""tab-doors"" class=""tab-pane""><div class=""table-wrap""><table><thead><tr><th>樓層</th><th>所在空間</th><th>門編號/名稱</th><th>類型</th><th class=""num"">實測寬(cm)</th><th class=""num"">門檻(cm)</th><th>開啟方向檢核</th><th>判定</th></tr></thead><tbody id=""tbDoors""></tbody></table></div></div>
 </div>
 <script id=""qaData"" type=""application/json"">__EMBEDDED_JSON__</script>
 <script>
@@ -110,12 +110,12 @@ function renderIssues(){
   const q=document.getElementById('qSearch').value.trim().toLowerCase(),sv=document.getElementById('qSev').value;
   const rows=(D.issues||[]).filter(i=>(!sv||i.severity===sv)&&(!q||JSON.stringify(i).toLowerCase().includes(q)));
   document.getElementById('issueCnt').textContent=rows.length;
-  document.getElementById('tbIssues').innerHTML=rows.map(i=>'<tr><td class=""mono"">'+esc(i.code)+'</td><td>'+esc(i.group)+'</td><td>'+pill(i.severity)+'</td><td>'+esc(i.codeArticle)+'</td><td>'+esc(i.level)+'</td><td>'+esc(i.targetName)+'</td><td class=""mono"">'+esc(i.measuredValue)+' / '+esc(i.limitValue)+'</td><td>'+esc(i.message)+'</td><td>'+esc(i.suggestion)+'</td></tr>').join('');
+  document.getElementById('tbIssues').innerHTML=rows.map(i=>'<tr><td class=""mono"">'+esc(i.code)+'</td><td>'+esc(i.group)+'</td><td>'+pill(i.severity)+'</td><td>'+esc(i.codeArticle)+'</td><td>'+esc(i.level)+'</td><td>'+esc(i.spaceLocation)+'</td><td>'+esc(i.elementName)+'</td><td class=""mono"">'+esc(i.measuredValue)+' / '+esc(i.limitValue)+'</td><td>'+esc(i.message)+'</td><td>'+esc(i.suggestion)+'</td></tr>').join('');
 }
 document.getElementById('qSearch').addEventListener('input',renderIssues);document.getElementById('qSev').addEventListener('change',renderIssues);renderIssues();
 document.getElementById('tbPaths').innerHTML=(D.roomPaths||[]).map(r=>'<tr><td>'+esc(r.levelName)+'</td><td class=""mono"">'+esc(r.pathCode)+'</td><td>'+esc(r.roomLabel)+'</td><td class=""num"">'+Number(r.roomAreaSqm||0).toFixed(2)+'</td><td>'+esc(r.nearestExitName)+'</td><td class=""num""><strong>'+Number(r.distanceAM||0).toFixed(2)+'</strong></td><td class=""num"">'+Number(r.limitM||0).toFixed(1)+'</td><td>'+esc(r.secondExitName)+'</td><td class=""num"">'+Number(r.commonPathM||0).toFixed(2)+'</td><td>'+pill(r.status)+'</td></tr>').join('');
 document.getElementById('tbFloors').innerHTML=(D.floorSummaries||[]).map(f=>'<tr><td><strong>'+esc(f.levelName)+'</strong></td><td class=""num"">'+f.habitableRoomCount+'</td><td class=""num"">'+Number(f.habitableAreaSqm||0).toFixed(2)+'</td><td class=""num"">'+f.exitCount+'</td><td>'+(f.requireTwoExits?'是':'否')+'</td><td class=""num"">'+Number(f.floorDiagonalM||0).toFixed(2)+'</td><td class=""num"">'+Number(f.maxExitSeparationM||0).toFixed(2)+'</td><td class=""num"">'+Number(f.requiredSeparationM||0).toFixed(2)+'</td><td class=""num"">'+Number(f.maxWalkingDistM||0).toFixed(2)+'</td><td>'+pill(f.status)+'</td></tr>').join('');
-document.getElementById('tbDoors').innerHTML=(D.doorChecks||[]).map(d=>'<tr><td>'+esc(d.levelName)+'</td><td>'+esc(d.doorLabel)+'</td><td>'+esc(d.kind)+'</td><td class=""num"">'+Number(d.widthCm||0).toFixed(1)+'</td><td class=""num"">'+Number(d.minWidthCm||0).toFixed(1)+'</td><td>'+esc(d.swingText)+'</td><td>'+pill(d.status)+'</td></tr>').join('');
+document.getElementById('tbDoors').innerHTML=(D.doorChecks||[]).map(d=>'<tr><td>'+esc(d.levelName)+'</td><td>'+esc(d.spaceLocation)+'</td><td>'+esc(d.doorLabel)+'</td><td>'+esc(d.kind)+'</td><td class=""num"">'+Number(d.widthCm||0).toFixed(1)+'</td><td class=""num"">'+Number(d.minWidthCm||0).toFixed(1)+'</td><td>'+esc(d.swingText)+'</td><td>'+pill(d.status)+'</td></tr>').join('');
 </script>
 </body>
 </html>";

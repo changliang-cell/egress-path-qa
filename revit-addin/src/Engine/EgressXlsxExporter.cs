@@ -250,7 +250,7 @@ namespace EgressPathQA.Engine
             {
                 s4Rows.Add(new object[]
                 {
-                    d.LevelName, d.DoorLabel, d.Kind,
+                    d.LevelName, d.SpaceLocation, d.DoorLabel, d.Kind,
                     new XlsxStyledNumber(d.WidthCm, 6), new XlsxStyledNumber(d.MinWidthCm, 6),
                     d.SwingText, d.Status
                 });
@@ -259,10 +259,10 @@ namespace EgressPathQA.Engine
             SheetSpec s4 = new SheetSpec
             {
                 Name = "04_出口門與排煙室",
-                RowSeverityColIndex = 6,
+                RowSeverityColIndex = 7,
                 Columns = new List<ColumnSpec>
                 {
-                    new ColumnSpec("樓層", 10), new ColumnSpec("門編號/名稱", 24), new ColumnSpec("類型", 16),
+                    new ColumnSpec("樓層", 10), new ColumnSpec("所在空間", 26), new ColumnSpec("門編號/名稱", 24), new ColumnSpec("類型", 16),
                     new ColumnSpec("實測寬(cm)", 13), new ColumnSpec("門檻(cm)", 13), new ColumnSpec("開啟方向檢核", 28),
                     new ColumnSpec("判定", 11)
                 },
@@ -275,7 +275,7 @@ namespace EgressPathQA.Engine
                 s5Rows.Add(new object[]
                 {
                     iss.Code, iss.Group, iss.Severity, iss.CodeArticle, iss.Level,
-                    iss.TargetName, iss.ElementIdText, iss.MeasuredValue, iss.LimitValue,
+                    iss.SpaceLocation, iss.ElementName, iss.ElementIdText, iss.MeasuredValue, iss.LimitValue,
                     iss.Message, iss.Suggestion, "", "待處理", ""
                 });
             }
@@ -287,7 +287,7 @@ namespace EgressPathQA.Engine
                 Columns = new List<ColumnSpec>
                 {
                     new ColumnSpec("規則碼", 22), new ColumnSpec("群組", 8), new ColumnSpec("等級", 11),
-                    new ColumnSpec("法規依據", 18), new ColumnSpec("樓層", 10), new ColumnSpec("目標對象", 22),
+                    new ColumnSpec("法規依據", 18), new ColumnSpec("樓層", 10), new ColumnSpec("所在空間", 26), new ColumnSpec("元件名稱", 26),
                     new ColumnSpec("ElementId", 14), new ColumnSpec("實測值", 18), new ColumnSpec("基準值", 18),
                     new ColumnSpec("異常說明", 44), new ColumnSpec("建議處置", 40), new ColumnSpec("責任人", 12),
                     new ColumnSpec("狀態", 12), new ColumnSpec("覆核", 12)

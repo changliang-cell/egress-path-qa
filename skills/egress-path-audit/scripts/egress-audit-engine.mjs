@@ -90,8 +90,8 @@ export function findShortestPathAStar(grid, startMm, goalMm) {
 export function evaluateEgressSnapshot(snap, rules) {
   const lim = rules.limits || {};
   const issues = [], roomPaths = [], floorSummaries = [], doorChecks = [];
-  const add = (code, group, severity, codeArticle, level, targetName, measuredValue, limitValue, message, suggestion) =>
-    issues.push({ code, group, severity, codeArticle, level, targetName, measuredValue, limitValue, message, suggestion });
+  const add = (code, group, severity, codeArticle, level, targetName, measuredValue, limitValue, message, suggestion, spaceLocation = '', elementName = '') =>
+    issues.push({ code, group, severity, codeArticle, level, targetName, spaceLocation: spaceLocation || level || '全棟 / 專案模型', elementName: elementName || targetName || '', measuredValue, limitValue, message, suggestion });
 
   for (const fl of (snap.floors || [])) {
     const lvl = fl.levelName || '1F';
@@ -99,16 +99,17 @@ export function evaluateEgressSnapshot(snap, rules) {
     const exits = fl.exits || [];
     const hab = (fl.rooms || []).filter(r => r.isHabitable);
     for (const d of (fl.doors || []).filter(x => x.isExitDoor)) {
+      const dSpace = [d.fromRoomName, d.toRoomName].filter(Boolean).length ? `${lvl} ${[d.fromRoomName, d.toRoomName].filter(Boolean).join(' ↔ ')}` : `${lvl}（門周邊）`;
       let swingOk = true;
       if (d.escapeVectorUnitXY && d.facingUnitXY) {
         const dot = d.facingUnitXY[0] * d.escapeVectorUnitXY[0] + d.facingUnitXY[1] * d.escapeVectorUnitXY[1];
         if (dot < -0.15) {
           swingOk = false;
-          add('EG-04-DOOR-SWING-WRONG', 'EG-04', 'BLOCKER', '建技規 §97', lvl, d.name, '逆向開啟', '朝避難方向', `門「${d.name}」疑逆向開啟。`, '翻轉門向。');
+          add('EG-04-DOOR-SWING-WRONG', 'EG-04', 'BLOCKER', '建技規 §97', lvl, d.name, '逆向開啟', '朝避難方向', `門「${d.name}」疑逆向開啟。`, '翻轉門向。', dSpace, `門 ${d.name}`);
         }
       }
-      if (d.widthCm < lim.minExitDoorWidthCm) add('EG-04-DOOR-WIDTH-SMALL', 'EG-04', 'WARNING', '建技規 §90', lvl, d.name, `${d.widthCm}cm`, `>= ${lim.minExitDoorWidthCm}cm`, '出口門寬不足。', '加寬門扇。');
-      doorChecks.push({ levelName: lvl, doorLabel: d.name, widthCm: d.widthCm, swingDirectionOk: swingOk, status: swingOk ? 'PASS' : 'BLOCKER' });
+      if (d.widthCm < lim.minExitDoorWidthCm) add('EG-04-DOOR-WIDTH-SMALL', 'EG-04', 'WARNING', '建技規 §90', lvl, d.name, `${d.widthCm}cm`, `>= ${lim.minExitDoorWidthCm}cm`, '出口門寬不足。', '加寬門扇。', dSpace, `門 ${d.name}`);
+      doorChecks.push({ levelName: lvl, spaceLocation: dSpace, doorLabel: d.name, widthCm: d.widthCm, swingDirectionOk: swingOk, status: swingOk ? 'PASS' : 'BLOCKER' });
     }
 
     const limitM = /(?:B\d+|地下)/i.test(lvl) || fl.isWindowless ? lim.windowlessOrBasementLimitM : lim.maxWalkingDistanceM;
@@ -132,8 +133,8 @@ export function evaluateEgressSnapshot(snap, rules) {
       const dA = best ? best.rq.distanceM : 0;
       if (dA > floorMax) floorMax = dA;
       const st = !best ? 'BLOCKER' : (dA > limitM ? 'BLOCKER' : 'PASS');
-      if (!best) add('EG-01-ROOM-UNREACHABLE', 'EG-01', 'BLOCKER', '動線連通', lvl, rm.name, '無法到達出口', '可通行', '居室無法連通出口。', '檢查開門。');
-      else if (dA > limitM) add('EG-02-WALKING-EXCEEDED', 'EG-02', 'BLOCKER', '建技規 §93', lvl, rm.name, `${dA}m`, `<= ${limitM}m`, `居室步距 ${dA}m 超限。`, '增設直通梯。');
+      if (!best) add('EG-01-ROOM-UNREACHABLE', 'EG-01', 'BLOCKER', '動線連通', lvl, rm.name, '無法到達出口', '可通行', '居室無法連通出口。', '檢查開門。', `${lvl} ${rm.name}`, `房間「${rm.name}」`);
+      else if (dA > limitM) add('EG-02-WALKING-EXCEEDED', 'EG-02', 'BLOCKER', '建技規 §93', lvl, rm.name, `${dA}m`, `<= ${limitM}m`, `居室步距 ${dA}m 超限。`, '增設直通梯。', `${lvl} ${rm.name}`, `房間「${rm.name}」→ 出口「${best.ex.name}」`);
       roomPaths.push({ levelName: lvl, roomLabel: rm.name, nearestExitName: best ? best.ex.name : '-', distanceAM: dA, limitM, commonPathM: 0, commonLimitM: limitM * 0.5, status: st });
     }
     floorSummaries.push({ levelName: lvl, habitableRoomCount: hab.length, exitCount: exits.length, maxWalkingDistM: floorMax, limitM, status: floorMax > limitM ? 'BLOCKER' : 'PASS' });
@@ -171,8 +172,8 @@ export function exportEgressReports(res, outDir) {
     },
     {
       name: '03_待修正簽核清單',
-      columns: [{ header: '規則碼', width: 22 }, { header: '等級', width: 10 }, { header: '樓層', width: 10 }, { header: '目標', width: 18 }, { header: '說明', width: 40 }],
-      rows: (res.issues || []).map(i => [i.code, i.severity, i.level, i.targetName, i.message])
+      columns: [{ header: '規則碼', width: 22 }, { header: '等級', width: 10 }, { header: '樓層', width: 10 }, { header: '所在空間', width: 24 }, { header: '元件名稱', width: 24 }, { header: '說明', width: 40 }],
+      rows: (res.issues || []).map(i => [i.code, i.severity, i.level, i.spaceLocation, i.elementName, i.message])
     }
   ]);
   return { htmlPath, xlsxPath };
