@@ -7,83 +7,92 @@ namespace EgressPathQA.UI
 {
     internal static class IconFactory
     {
-        public static BitmapSource CreateEgressAuditIcon(int size)
-        {
-            DrawingVisual dv = new DrawingVisual();
-            using (DrawingContext dc = dv.RenderOpen())
-            {
-                double s = size;
-                Brush emerald = new SolidColorBrush(Color.FromRgb(5, 150, 105));
-                Brush darkGreen = new SolidColorBrush(Color.FromRgb(6, 78, 59));
-                dc.DrawRoundedRectangle(emerald, new Pen(darkGreen, Math.Max(1.0, s * 0.05)), new Rect(s * 0.08, s * 0.14, s * 0.84, s * 0.72), s * 0.10, s * 0.10);
+        private const string AccentSafety = "#EF4444";
+        private const string AccentTool = "#38BDF8";
+        private const string AccentUtil = "#9CA3AF";
 
-                Pen pathPen = new Pen(Brushes.White, Math.Max(1.4, s * 0.08))
+        private static BitmapSource Render(int size, string accentHex, Action<DrawingContext, double, Pen, Brush> draw)
+        {
+            double s = size;
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                var bg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1A1D21"));
+                var border = new Pen(new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4B5563")), 1.0);
+                var accent = new SolidColorBrush((Color)ColorConverter.ConvertFromString(accentHex));
+                var pen = new Pen(Brushes.White, s >= 24 ? 1.55 : 1.15)
                 {
-                    StartLineCap = PenLineCap.Round,
-                    EndLineCap = PenLineCap.Round,
-                    LineJoin = PenLineJoin.Round
+                    StartLineCap = PenLineCap.Square,
+                    EndLineCap = PenLineCap.Square,
+                    LineJoin = PenLineJoin.Miter
                 };
-                StreamGeometry g = new StreamGeometry();
-                using (StreamGeometryContext ctx = g.Open())
-                {
-                    ctx.BeginFigure(new Point(s * 0.22, s * 0.68), false, false);
-                    ctx.LineTo(new Point(s * 0.45, s * 0.68), true, false);
-                    ctx.LineTo(new Point(s * 0.45, s * 0.34), true, false);
-                    ctx.LineTo(new Point(s * 0.76, s * 0.34), true, false);
-                }
-                g.Freeze();
-                dc.DrawGeometry(null, pathPen, g);
-                dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(253, 224, 71)), null, new Point(s * 0.76, s * 0.34), s * 0.10, s * 0.10);
+                dc.DrawRectangle(bg, border, new Rect(0.5, 0.5, s - 1.0, s - 1.0));
+                double barH = s >= 24 ? 2.5 : 1.6;
+                dc.DrawRectangle(accent, null, new Rect(1.0, s - barH - 0.5, s - 2.0, barH));
+                draw(dc, s, pen, Brushes.White);
             }
-            RenderTargetBitmap bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-            bmp.Render(dv); bmp.Freeze(); return bmp;
+            var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(dv);
+            rtb.Freeze();
+            return rtb;
         }
 
-        public static BitmapSource CreateEgressGenIcon(int size)
+        // Orthogonal escape path polyline + exit arrow
+        public static BitmapSource CreateEgressAuditIcon(int size) => Render(size, AccentSafety, (dc, s, pen, br) =>
         {
-            DrawingVisual dv = new DrawingVisual();
-            using (DrawingContext dc = dv.RenderOpen())
+            var geo = new StreamGeometry();
+            using (var ctx = geo.Open())
             {
-                double s = size;
-                Brush teal = new SolidColorBrush(Color.FromRgb(13, 148, 136));
-                Brush navy = new SolidColorBrush(Color.FromRgb(15, 23, 42));
-                dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(204, 251, 241)), new Pen(navy, Math.Max(1.0, s * 0.05)), new Rect(s * 0.10, s * 0.12, s * 0.74, s * 0.72), s * 0.06, s * 0.06);
-                dc.DrawLine(new Pen(teal, Math.Max(1.4, s * 0.08)), new Point(s * 0.22, s * 0.66), new Point(s * 0.66, s * 0.32));
-                Point c = new Point(s * 0.74, s * 0.72);
-                double r = s * 0.20;
-                dc.DrawEllipse(teal, new Pen(Brushes.White, Math.Max(1.0, s * 0.05)), c, r, r);
-                Pen p = new Pen(Brushes.White, Math.Max(1.2, s * 0.07)) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-                dc.DrawLine(p, new Point(c.X - r * 0.45, c.Y), new Point(c.X + r * 0.45, c.Y));
-                dc.DrawLine(p, new Point(c.X, c.Y - r * 0.45), new Point(c.X, c.Y + r * 0.45));
+                ctx.BeginFigure(new Point(s * 0.22, s * 0.66), false, false);
+                ctx.LineTo(new Point(s * 0.48, s * 0.66), true, false);
+                ctx.LineTo(new Point(s * 0.48, s * 0.28), true, false);
+                ctx.LineTo(new Point(s * 0.78, s * 0.28), true, false);
             }
-            RenderTargetBitmap bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-            bmp.Render(dv); bmp.Freeze(); return bmp;
-        }
+            geo.Freeze();
+            dc.DrawGeometry(null, pen, geo);
+            dc.DrawLine(pen, new Point(s * 0.66, s * 0.18), new Point(s * 0.78, s * 0.28));
+            dc.DrawLine(pen, new Point(s * 0.66, s * 0.38), new Point(s * 0.78, s * 0.28));
+        });
 
-        public static BitmapSource CreateRulesFolderIcon(int size)
+        // Escape path + plus badge
+        public static BitmapSource CreateEgressGenIcon(int size) => Render(size, AccentTool, (dc, s, pen, br) =>
         {
-            DrawingVisual dv = new DrawingVisual();
-            using (DrawingContext dc = dv.RenderOpen())
+            var geo = new StreamGeometry();
+            using (var ctx = geo.Open())
             {
-                double s = size;
-                dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(251, 191, 36)), new Pen(new SolidColorBrush(Color.FromRgb(180, 83, 9)), Math.Max(1.0, s * 0.05)), new Rect(s * 0.10, s * 0.22, s * 0.80, s * 0.62), s * 0.06, s * 0.06);
+                ctx.BeginFigure(new Point(s * 0.20, s * 0.64), false, false);
+                ctx.LineTo(new Point(s * 0.44, s * 0.64), true, false);
+                ctx.LineTo(new Point(s * 0.44, s * 0.30), true, false);
+                ctx.LineTo(new Point(s * 0.64, s * 0.30), true, false);
             }
-            RenderTargetBitmap bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-            bmp.Render(dv); bmp.Freeze(); return bmp;
-        }
+            geo.Freeze();
+            dc.DrawGeometry(null, pen, geo);
+            dc.DrawLine(pen, new Point(s * 0.66, s * 0.62), new Point(s * 0.84, s * 0.62));
+            dc.DrawLine(pen, new Point(s * 0.75, s * 0.53), new Point(s * 0.75, s * 0.71));
+        });
 
-        public static BitmapSource CreateReportIcon(int size)
+        public static BitmapSource CreateRulesFolderIcon(int size) => Render(size, AccentUtil, (dc, s, pen, br) =>
         {
-            DrawingVisual dv = new DrawingVisual();
-            using (DrawingContext dc = dv.RenderOpen())
+            var geo = new StreamGeometry();
+            using (var ctx = geo.Open())
             {
-                double s = size;
-                dc.DrawRoundedRectangle(Brushes.White, new Pen(new SolidColorBrush(Color.FromRgb(30, 64, 175)), Math.Max(1.0, s * 0.06)), new Rect(s * 0.16, s * 0.10, s * 0.68, s * 0.80), s * 0.05, s * 0.05);
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(5, 150, 105)), null, new Rect(s * 0.28, s * 0.44, s * 0.14, s * 0.34));
-                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(2, 132, 199)), null, new Rect(s * 0.50, s * 0.28, s * 0.14, s * 0.50));
+                ctx.BeginFigure(new Point(s * 0.20, s * 0.24), false, true);
+                ctx.LineTo(new Point(s * 0.42, s * 0.24), true, false);
+                ctx.LineTo(new Point(s * 0.48, s * 0.32), true, false);
+                ctx.LineTo(new Point(s * 0.80, s * 0.32), true, false);
+                ctx.LineTo(new Point(s * 0.80, s * 0.68), true, false);
+                ctx.LineTo(new Point(s * 0.20, s * 0.68), true, false);
             }
-            RenderTargetBitmap bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-            bmp.Render(dv); bmp.Freeze(); return bmp;
-        }
+            geo.Freeze();
+            dc.DrawGeometry(null, pen, geo);
+        });
+
+        public static BitmapSource CreateReportIcon(int size) => Render(size, AccentUtil, (dc, s, pen, br) =>
+        {
+            dc.DrawRectangle(null, pen, new Rect(s * 0.25, s * 0.16, s * 0.50, s * 0.58));
+            dc.DrawLine(pen, new Point(s * 0.35, s * 0.32), new Point(s * 0.65, s * 0.32));
+            dc.DrawLine(pen, new Point(s * 0.35, s * 0.45), new Point(s * 0.65, s * 0.45));
+            dc.DrawLine(pen, new Point(s * 0.35, s * 0.58), new Point(s * 0.55, s * 0.58));
+        });
     }
 }

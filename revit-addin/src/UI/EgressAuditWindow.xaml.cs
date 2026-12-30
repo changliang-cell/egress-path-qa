@@ -140,7 +140,46 @@ namespace EgressPathQA.UI
 
             BtnExportHtml.IsEnabled = true;
             BtnExportXlsx.IsEnabled = true;
+            PublishToSuiteBus(res);
             TxtStatus.Text = $"檢核完成：BLOCKER {s.BlockerCount} 筆、WARNING {s.WarningCount} 筆、INFO {s.InfoCount} 筆。";
+        }
+
+        private static void PublishToSuiteBus(EgressAuditResult res)
+        {
+            if (res == null) return;
+            try
+            {
+                string proj = res.Meta?.DocumentTitle ?? "Untitled";
+                string safe = System.Text.RegularExpressions.Regex.Replace(proj, @"[\\/:*?""<>|]+", "_");
+                if (safe.Length > 60) safe = safe.Substring(0, 60);
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArchQASuite", "runs", safe);
+                Directory.CreateDirectory(dir);
+                var payload = new
+                {
+                    moduleId = "egress-path",
+                    moduleTitle = "逃生動線與步距 QA",
+                    projectName = proj,
+                    generatedAt = res.Meta?.GeneratedAt ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    blockerCount = res.Summary?.BlockerCount ?? 0,
+                    warningCount = res.Summary?.WarningCount ?? 0,
+                    passSummary = string.Format("最不利步距 {0:F1} m｜重複步距 {1:F1} m｜共檢 {2} 室",
+                        res.Summary?.WorstWalkingDistM ?? 0,
+                        res.Summary?.WorstCommonPathM ?? 0,
+                        res.Summary?.RoomPathCount ?? 0),
+                    issues = (res.Issues ?? new List<EgressIssueItem>())
+                        .Where(i => string.Equals(i.Severity, "BLOCKER", StringComparison.OrdinalIgnoreCase) || string.Equals(i.Severity, "WARNING", StringComparison.OrdinalIgnoreCase))
+                        .Select(i => new
+                        {
+                            severity = (i.Severity ?? "WARNING").ToUpperInvariant(),
+                            location = string.IsNullOrWhiteSpace(i.SpaceLocation) ? (i.Level ?? "") : i.SpaceLocation,
+                            target = i.TargetName ?? i.ElementName ?? "",
+                            summary = i.Message ?? "",
+                            action = i.Suggestion ?? ""
+                        }).ToList()
+                };
+                File.WriteAllText(Path.Combine(dir, "egress-path.summary.json"), Newtonsoft.Json.JsonConvert.SerializeObject(payload, Newtonsoft.Json.Formatting.Indented), System.Text.Encoding.UTF8);
+            }
+            catch { }
         }
 
         private void FilterIssues_Changed(object sender, EventArgs e) => ApplyFilter();
