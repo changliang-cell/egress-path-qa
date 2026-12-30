@@ -49,7 +49,9 @@ namespace EgressPathQA.UI
             string dir = GetRulesDirectory();
             if (Directory.Exists(dir))
             {
-                foreach (string f in Directory.GetFiles(dir, "*.json").OrderBy(x => x))
+                foreach (string f in Directory.GetFiles(dir, "*.json")
+                    .OrderBy(x => x.EndsWith(".template.json", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                    .ThenBy(x => x))
                 {
                     string n = Path.GetFileName(f);
                     try { var r = EgressRules.LoadFromFile(f); if (!string.IsNullOrWhiteSpace(r.ProfileName)) n = r.ProfileName + " (" + Path.GetFileName(f) + ")"; } catch { }

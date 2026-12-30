@@ -26,6 +26,20 @@ namespace EgressPathQA.Engine
             return false;
         }
 
+        private static string CleanRoomOnlyName(Room r)
+        {
+            if (r == null) return "";
+            string nm = r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString()?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(nm)) nm = (r.Name ?? "").Trim();
+            string num = (r.Number ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(num) && nm.EndsWith(" " + num, StringComparison.OrdinalIgnoreCase))
+            {
+                string trimmed = nm.Substring(0, nm.Length - num.Length - 1).Trim();
+                if (!string.IsNullOrWhiteSpace(trimmed)) nm = trimmed;
+            }
+            return nm;
+        }
+
         private static double ResolveDoorWidthCm(FamilyInstance door)
         {
             Parameter p = door.get_Parameter(BuiltInParameter.DOOR_WIDTH) ?? door.Symbol?.get_Parameter(BuiltInParameter.DOOR_WIDTH);
@@ -149,7 +163,7 @@ namespace EgressPathQA.Engine
                 foreach (Room r in allRooms)
                 {
                     if (r.LevelId == null || r.LevelId.GetIdVal() != lid) continue;
-                    string rName = r.Name ?? "";
+                    string rName = CleanRoomOnlyName(r);
                     string rNum = r.Number ?? "";
                     double areaSqm = Math.Round(RevitCompat.SqFtToSqm(r.Area), 2);
                     LocationPoint lp = r.Location as LocationPoint;
@@ -211,8 +225,8 @@ namespace EgressPathQA.Engine
 
                     Room fromR = null, toR = null;
                     try { fromR = door.FromRoom; toR = door.ToRoom; } catch { }
-                    string fromNm = fromR?.Name ?? "";
-                    string toNm = toR?.Name ?? "";
+                    string fromNm = CleanRoomOnlyName(fromR);
+                    string toNm = CleanRoomOnlyName(toR);
 
                     bool fromIsStairOrLobby = rules.ContainsKeyword(fromNm, kw.StairExitKeywords) || rules.ContainsKeyword(fromNm, kw.SmokeLobbyKeywords);
                     bool toIsStairOrLobby = rules.ContainsKeyword(toNm, kw.StairExitKeywords) || rules.ContainsKeyword(toNm, kw.SmokeLobbyKeywords);
