@@ -49,6 +49,7 @@ namespace EgressPathQA.Engine
                     Code = code,
                     Group = grp,
                     Severity = sev,
+                    Track = (code == "EG-06-MISSING-PARAMS" ? "模型整潔" : (grp == "EG-06" ? "製圖標註" : "法規檢討")),
                     CodeArticle = article,
                     Level = lvl ?? "",
                     TargetName = target ?? "",

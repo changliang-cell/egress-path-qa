@@ -177,6 +177,7 @@
               <DataGridTextColumn Header="規則碼" Binding="{Binding Code}" Width="175"/>
               <DataGridTextColumn Header="群組" Binding="{Binding Group}" Width="66"/>
               <DataGridTemplateColumn Header="等級" Width="88"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource SeverityBadgeStyle}"><TextBlock Style="{StaticResource SeverityTextStyle}" Text="{Binding Severity}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+              <DataGridTextColumn Header="分類" Binding="{Binding Track}" Width="86"/>
               <DataGridTextColumn Header="法規依據" Binding="{Binding CodeArticle}" Width="130"/>
               <DataGridTextColumn Header="樓層" Binding="{Binding Level}" Width="80"/>
               <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="185"/>

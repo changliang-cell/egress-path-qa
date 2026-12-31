@@ -323,6 +323,9 @@ namespace EgressPathQA.Models
         [JsonProperty("severity")]
         public string Severity { get; set; } = "INFO";
 
+        [JsonProperty("track")]
+        public string Track { get; set; } = "法規檢討";
+
         [JsonProperty("codeArticle")]
         public string CodeArticle { get; set; } = "";
 
